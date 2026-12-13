@@ -270,5 +270,47 @@ class RealPytest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class FortyRedOneCause(unittest.TestCase):
+    """The first screen: forty tests red from one missing thing.
+
+    The README opens with one missing module turning forty tests red, and the
+    point of the tool is that this reads as one problem rather than forty. That
+    had never been run: the only real-pytest test used four failures. This
+    builds forty parametrised tests that all fail the same way and checks the
+    report collapses them to a single group.
+    """
+
+    def setUp(self):
+        try:
+            import pytest  # noqa: F401
+        except ImportError:
+            self.skipTest("pytest is not installed")
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_forty_failures_from_one_cause_are_one_group(self):
+        with open(os.path.join(self.tmp, "test_forty.py"), "w", encoding="utf-8") as handle:
+            handle.write(textwrap.dedent("""
+                import pytest
+
+
+                @pytest.mark.parametrize("row", range(40))
+                def test_each_row(row):
+                    raise ImportError("no module named settings")
+            """).lstrip())
+
+        path = os.path.join(self.tmp, "run.xml")
+        subprocess.run([sys.executable, "-m", "pytest", "-q", "--junitxml=" + path],
+                       cwd=self.tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        total, failures = failure_groups.read_failures([path])
+        groups = failure_groups.group(failures)
+        self.assertEqual(total, 40)
+        self.assertEqual(len(failures), 40)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(len(groups[0]["tests"]), 40)
+        self.assertTrue(groups[0]["site"].endswith("test_forty.py:6"), groups[0]["site"])
+
+
 if __name__ == "__main__":
     unittest.main()

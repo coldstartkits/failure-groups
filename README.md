@@ -63,7 +63,7 @@ This is the whole tool, not a sample of one. There is nothing to buy, no account
 python3 -m unittest discover -s tests
 ```
 
-25 tests. They build JUnit reports in a temp directory and cover the decisions that matter: identical failures collapsing into one group, the same message from two sites staying apart, numbers in the message not splitting a group, `<error>` counting like `<failure>`, a failure with no traceback at all, a test reported twice being counted once, and every exit code. One test runs pytest for real, groups the report it writes, and skips itself when pytest is not installed.
+26 tests. Most of them build JUnit reports in a temp directory and cover the decisions that matter: identical failures collapsing into one group, the same message from two sites staying apart, numbers in the message not splitting a group, `<error>` counting like `<failure>`, a failure with no traceback at all, a test reported twice being counted once, and every exit code. Two run pytest for real: one groups the report it writes, the other runs forty parametrised tests that all fail from one missing module and checks the report collapses them to a single group, which is the first screen of this page. Both skip themselves when pytest is not installed, so CI installs it and they always run there.
 
 Requires Python 3.8 or newer. No dependencies, no build step.
 
