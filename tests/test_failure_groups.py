@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -310,6 +311,31 @@ class FortyRedOneCause(unittest.TestCase):
         self.assertEqual(len(groups), 1)
         self.assertEqual(len(groups[0]["tests"]), 40)
         self.assertTrue(groups[0]["site"].endswith("test_forty.py:6"), groups[0]["site"])
+
+
+def count_tests(suite):
+    total = 0
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            total += count_tests(item)
+        else:
+            total += 1
+    return total
+
+
+class TheReadmeCount(unittest.TestCase):
+    """The number of tests in the README has to be the number this suite runs.
+
+    It is the first number a stranger reads on the tests line. Writing it down
+    and never checking it is how a page ends up claiming a count the suite has
+    left behind; adding a test now fails until the README says the new number.
+    """
+
+    def test_the_readme_states_the_number_of_tests_this_suite_runs(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        readme = open(os.path.join(here, "..", "README.md"), encoding="utf-8").read()
+        claimed = int(re.search(r"(\d+) tests\.", readme).group(1))
+        self.assertEqual(count_tests(unittest.defaultTestLoader.discover(here)), claimed)
 
 
 if __name__ == "__main__":
