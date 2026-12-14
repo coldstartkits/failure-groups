@@ -11,6 +11,8 @@ pytest --junitxml=run.xml
 python3 failure_groups.py run.xml
 ```
 
+That output is an illustration of the shape of the report, not a run of a file you can reproduce. The tests build real pytest reports and check the grouping itself.
+
 ```
 failure-groups: 9 tests, 6 failing, in 3 groups
 
